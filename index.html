@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css"
+    />
+
+    <title>Todo List</title>
+  </head>
+  <body>
+    <header class="heading">Todo List</header>
+    <main>
+      <section class="add-task">
+        <label class="task-heading">Add Task : </label>
+        <input class="task-input" type="text" placeholder="e.g. Learn React" />
+        <button class="task-add button" onclick="addTodo()">Add</button>
+      </section>
+
+      <section class="task-display">
+        <div class="notcompleted hidden">
+          <h1><u>Not completed Task</u></h1>
+
+          <div class="task-wrapper">
+            <table class="task-notcompleted">
+              <tr>
+                <th>Task</th>
+                <th>Status</th>
+                <th>Edit</th>
+                <th>Delete</th>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="completed hidden">
+          <h1><u>Completed Task</u></h1>
+
+          <div class="task-wrapper">
+            <table class="task-completed">
+              <tr>
+                <th>Task</th>
+                <th>Status</th>
+                <th>Delete</th>
+              </tr>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="edit-modal" class="edit-modal hidden">
+      <div class="edit-box">
+        <h3>Edit Task</h3>
+        <input type="text" id="edit-input" />
+
+        <div class="modal-buttons">
+          <button class="button cancel" id="cancel-edit">Cancel</button>
+          <button class="button save" id="save-edit">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="delete-modal" class="delete-modal hidden">
+      <div class="delete-box">
+        <!-- <h3>Delete Task</h3> -->
+        <h3 id="delete-input"></h3>
+        <!-- <input type="text" id="delete-input" /> -->
+
+        <div class="modal-buttons">
+          <button class="button cancel" id="cancel-delete">Cancel</button>
+          <button class="button delete" id="save-delete">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
+    <script src="script.js"></script>
+  </body>
+</html>
