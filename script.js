@@ -1,3 +1,5 @@
+let isSubmitting = false;
+
 function loadTodos() {
   return JSON.parse(localStorage.getItem("todos")) || [];
 }
@@ -7,34 +9,82 @@ function saveTodos(todos) {
 }
 
 function addTodo() {
-  const input = document.querySelector(".task-input");
-  const text = input.value.trim();
+  if (isSubmitting) return;
+  isSubmitting = true;
 
-  if (text === "") return;
+  try {
+    const input = document.querySelector(".task-input");
+    const error = document.querySelector(".task-input-error");
+    const text = input.value.trim();
 
-  const todos = loadTodos();
 
-  const newTodo = {
-    id: Date.now(),
-    text: text,
-    completed: false,
-  };
+    if (text === "") {
+      error.innerText = "Please enter your task to add!";
+      error.classList.add("show");
+      input.classList.add("error");
+      return;
+    }
 
-  todos.push(newTodo);
-  saveTodos(todos);
+    const todos = loadTodos();
 
-  Toastify({
-    text: "Task added successfully!",
-    duration: 1000,
-    close: true,
-    gravity: "top", 
-    position: "right",
-    backgroundColor: "linear-gradient(to right, #00b09b, #96c93d)"
-  }).showToast();
+    // Duplicate check
+    const isDuplicate = todos.some(
+      (todo) => todo.text.toLowerCase() === text.toLowerCase()
+    );
 
-  input.value = "";
-  displayTodos();
+    if (isDuplicate) {
+      error.innerText = "This task already exists!";
+      error.classList.add("show");
+      input.classList.add("error");
+      return;
+    }
+
+    // Clear errors
+    error.innerText = "";
+    error.classList.remove("show");
+    input.classList.remove("error");
+
+    const newTodo = {
+      id: Date.now(),
+      text,
+      completed: false,
+    };
+
+    todos.push(newTodo);
+    saveTodos(todos);
+
+    Toastify({
+      text: "Task added successfully!",
+      duration: 1000,
+      gravity: "top",
+      position: "right",
+      backgroundColor: "linear-gradient(to right, #00b09b, #96c93d)",
+    }).showToast();
+
+    input.value = "";
+    input.focus();
+    displayTodos();
+  } finally {
+    // ✅ ALWAYS reset
+    isSubmitting = false;
+  }
 }
+
+const form = document.getElementById("add-task-form");
+
+form.addEventListener("submit", function (e) {
+  e.preventDefault();
+  addTodo();
+});
+
+document.querySelector(".task-input").addEventListener("input", () => {
+  const error = document.querySelector(".task-input-error");
+  const input = document.querySelector(".task-input");
+
+ error.innerText = "";
+  error.classList.remove("show");
+  input.classList.remove("error");
+});
 
 function toggleTodo(id) {
   const todos = loadTodos();
@@ -56,8 +106,9 @@ function deleteTodo(id) {
   
 deleteId=id;
 
-document.getElementById("delete-input").innerHTML=`you want to delete this task 
-<br>${todo.text}`;
+document.getElementById("delete-input").innerHTML=`You want to delete this task ?
+<br>`;
+document.getElementById("delete-task").innerHTML=todo.text;
 
  document.getElementById("delete-modal").classList.remove("hidden");
 }
@@ -107,6 +158,9 @@ function editTodo(id) {
 
   document.getElementById("edit-input").value = todo.text;
 
+  const statusSelect = document.getElementById("edit-status");
+  statusSelect.value = todo.completed ? "Completed" : "Not completed";
+
   document.getElementById("edit-modal").classList.remove("hidden");
 }
 
@@ -114,9 +168,15 @@ document.getElementById("save-edit").onclick = function () {
   const newText = document.getElementById("edit-input").value.trim();
   if (newText === "") return;
 
+  const statusValue = document.getElementById("edit-status").value;
+  const isCompleted = statusValue === "Completed";
+
   const todos = loadTodos();
+
   const updated = todos.map(todo =>
-    todo.id === editingId ? { ...todo, text: newText } : todo
+    todo.id === editingId
+      ? { ...todo, text: newText, completed: isCompleted }
+      : todo
   );
 
   saveTodos(updated);
@@ -133,6 +193,7 @@ document.getElementById("save-edit").onclick = function () {
   }).showToast();
 };
 
+
 document.getElementById("cancel-edit").onclick = function () {
   document.getElementById("edit-modal").classList.add("hidden");
 
@@ -148,6 +209,8 @@ document.getElementById("cancel-edit").onclick = function () {
 
 function displayTodos() {
   const todos = loadTodos();
+
+  todos.sort((a, b) => b.id - a.id);
 
   const notCompletedTable = document.querySelector(".task-notcompleted");
   const completedTable = document.querySelector(".task-completed");
@@ -174,9 +237,8 @@ function displayTodos() {
       notCompletedTable.innerHTML += `
     <tr class="task-row">
   <td class="task-text">${todo.text}</td>
-  <td><div onclick="toggleTodo(${todo.id})">
-  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-book-check-icon lucide-book-check"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="m9 9.5 2 2 4-4"/></svg>
-  </div></td>
+  <td><div >
+created  </div></td>
   <td><div onclick="editTodo(${todo.id})">
   <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pencil-icon lucide-pencil"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg></div></td>
   <td><div class="btn-delete" onclick="deleteTodo(${todo.id})">
@@ -218,6 +280,8 @@ if (completedTable.children.length > 1) {
 }
 
 }
+
+
 
 window.onload = displayTodos;
 

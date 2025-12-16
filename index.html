@@ -14,11 +14,18 @@
   <body>
     <header class="heading">Todo List</header>
     <main>
-      <section class="add-task">
-        <label class="task-heading">Add Task : </label>
-        <input class="task-input" type="text" placeholder="e.g. Learn React" />
-        <button class="task-add button" onclick="addTodo()">Add</button>
-      </section>
+    
+      <form class="add-task" id="add-task-form" >
+        <label class="task-heading">Add Task :</label>
+         <div class="task"> 
+          <input class="task-input" type="text" placeholder="e.g. Learn React" />
+          <h3 class="task-input-error "></h3>
+        </div>
+       
+        <button class="task-add button" type="submit">Add</button>
+       </form>
+  
+
 
       <section class="task-display">
         <div class="notcompleted hidden">
@@ -56,6 +63,10 @@
       <div class="edit-box">
         <h3>Edit Task</h3>
         <input type="text" id="edit-input" />
+        <select id="edit-status">
+          <option>Completed</option>
+          <option>Not completed</option>
+        </select>
 
         <div class="modal-buttons">
           <button class="button cancel" id="cancel-edit">Cancel</button>
@@ -66,8 +77,9 @@
 
     <div id="delete-modal" class="delete-modal hidden">
       <div class="delete-box">
-        <!-- <h3>Delete Task</h3> -->
-        <h3 id="delete-input"></h3>
+       <h3>Delete Task</h3>
+        <h4 id="delete-input"></h4>
+        <p id="delete-task"></p>
         <!-- <input type="text" id="delete-input" /> -->
 
         <div class="modal-buttons">
